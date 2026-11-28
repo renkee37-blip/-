@@ -111,6 +111,7 @@ fun SurprilApp(
                                     SurprilScreen.ACHIEVEMENTS -> "🏆"
                                     SurprilScreen.JOURNAL -> "▤"
                                     SurprilScreen.SETTINGS -> "⚙"
+                                    SurprilScreen.ABOUT -> "ⓘ"
                                 },
                                 fontSize = 19.sp
                             )
@@ -191,6 +192,17 @@ fun SurprilApp(
                         },
                         onResetProgress = {
                             controller.resetProgress()
+                        },
+                        onAbout = {
+                            controller.navigateTo(SurprilScreen.ABOUT)
+                        }
+                    )
+                },
+
+                about = {
+                    SurprilAboutScreen(
+                        onBack = {
+                            controller.goBack()
                         }
                     )
                 }
