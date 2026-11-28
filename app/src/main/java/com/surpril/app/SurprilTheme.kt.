@@ -1,0 +1,33 @@
+
+package com.surpril.app
+
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.ui.graphics.Color
+
+object SurprilColors {
+    val Background = Color(0xFF101323)
+    val BackgroundLight = Color(0xFF252343)
+    val Surface = Color(0xFF1D2338)
+    val SurfaceElevated = Color(0xFF292F49)
+
+    val Purple = Color(0xFFAA91FF)
+    val Mint = Color(0xFF8DE4CF)
+    val Gold = Color(0xFFFFD98A)
+    val Pink = Color(0xFFFFA9CB)
+
+    val TextPrimary = Color(0xFFF3F1FF)
+    val TextSecondary = Color(0xFFB9BED3)
+    val TextMuted = Color(0xFF858BA7)
+}
+
+val SurprilColorScheme = darkColorScheme(
+    primary = SurprilColors.Purple,
+    secondary = SurprilColors.Mint,
+    tertiary = SurprilColors.Gold,
+    background = SurprilColors.Background,
+    surface = SurprilColors.Surface,
+    onPrimary = SurprilColors.Background,
+    onSecondary = SurprilColors.Background,
+    onBackground = SurprilColors.TextPrimary,
+    onSurface = SurprilColors.TextPrimary
+)
