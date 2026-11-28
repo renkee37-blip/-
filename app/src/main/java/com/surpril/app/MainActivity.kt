@@ -1,9 +1,17 @@
+
 package com.surpril.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -16,16 +24,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Night = Color(0xFF101323)
-private val Panel = Color(0xFF1D2338)
-private val Purple = Color(0xFFAA91FF)
-private val Mint = Color(0xFF8DE4CF)
-private val SoftWhite = Color(0xFFF3F1FF)
+private object AppColors {
+    val Background = Color(0xFF101323)
+    val BackgroundLight = Color(0xFF252343)
+    val Surface = Color(0xFF1D2338)
+    val SurfaceLight = Color(0xFF292F49)
+    val Purple = Color(0xFFAA91FF)
+    val Mint = Color(0xFF8DE4CF)
+    val Gold = Color(0xFFFFD98A)
+    val White = Color(0xFFF3F1FF)
+    val Muted = Color(0xFFB9BED3)
+    val Dim = Color(0xFF858BA7)
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,7 +51,15 @@ class MainActivity : ComponentActivity() {
         val progress = progressStore.load()
 
         setContent {
-            MaterialTheme {
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    primary = AppColors.Purple,
+                    secondary = AppColors.Mint,
+                    tertiary = AppColors.Gold,
+                    background = AppColors.Background,
+                    surface = AppColors.Surface
+                )
+            ) {
                 SurprilApp(
                     initialOpened = progress.opened,
                     initialTouches = progress.touches,
@@ -59,229 +83,350 @@ fun SurprilApp(
     initialTouches: Int,
     onSave: (Boolean, Int) -> Unit
 ) {
-    var opened by remember { mutableStateOf(initialOpened) }
-    var touches by remember { mutableIntStateOf(initialTouches) }
-
-    fun updateProgress(newOpened: Boolean, newTouches: Int) {
-        opened = newOpened
-        touches = newTouches
-        onSave(newOpened, newTouches)
+    var opened by remember {
+        mutableStateOf(initialOpened)
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color(0xFF252343),
-                        Night,
-                        Color(0xFF111A2B)
-                    )
-                )
-            )
-    ) {
+    var touches by remember {
+        mutableIntStateOf(initialTouches)
+    }
+
+    fun updateProgress(newOpened: Boolean) {
+        opened = newOpened
+        touches += 1
+        onSave(opened, touches)
+    }
+
+    SurprilBackground {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 30.dp),
+                .padding(horizontal = 22.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(Modifier.height(12.dp))
 
             Box(
                 modifier = Modifier
-                    .size(54.dp)
+                    .size(62.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF39345F)),
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                AppColors.Purple,
+                                AppColors.Mint
+                            )
+                        )
+                    ),
                 contentAlignment = Alignment.Center
             ) {
-                Text("✦", color = Mint, fontSize = 29.sp)
+                Text(
+                    "✦",
+                    color = AppColors.Background,
+                    fontSize = 34.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(Modifier.height(18.dp))
 
             Text(
                 text = "S U R P R I L",
-                color = SoftWhite,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
+                color = AppColors.White,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 5.sp
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
             Text(
                 text = "НЕ ВСЁ ТАК ПРОСТО, КАК КАЖЕТСЯ",
-                color = Purple,
+                color = AppColors.Purple,
                 fontSize = 10.sp,
-                letterSpacing = 2.sp
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.8.sp,
+                textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(42.dp))
+            Spacer(Modifier.height(34.dp))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(30.dp),
-                colors = CardDefaults.cardColors(containerColor = Panel)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(25.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = if (opened) "✧" else "✦",
-                        fontSize = 64.sp,
-                        color = Mint
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = if (opened)
-                            "Первый шаг сделан"
-                        else
-                            "Что-то начинается…",
-                        color = SoftWhite,
-                        fontSize = 23.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text = if (opened)
-                            "Ты открыла первую страницу этой истории. Но впереди ещё много неожиданного."
-                        else
-                            "Здесь спрятано нечто особенное. Не торопись — исследуй всё внимательно.",
-                        color = Color(0xFFB9BED3),
-                        fontSize = 14.sp,
-                        lineHeight = 22.sp,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(28.dp))
-
-                    Button(
-                        onClick = {
-                            updateProgress(!opened, touches + 1)
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Purple,
-                            contentColor = Night
-                        )
-                    ) {
-                        Text(
-                            text = if (opened)
-                                "ЗАКРЫТЬ СЕКРЕТ"
-                            else
-                                "ПРИКОСНУТЬСЯ",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 2.sp
-                        )
-                    }
+            SurprilMainCard(
+                opened = opened,
+                onAction = {
+                    updateProgress(!opened)
                 }
-            }
+            )
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(Modifier.height(20.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                InfoTile(
+                SurprilInfoTile(
                     modifier = Modifier.weight(1f),
                     symbol = "◈",
                     title = "ТВОЙ МИР",
-                    subtitle = "Создаётся"
+                    subtitle = "Создаётся",
+                    accent = AppColors.Mint
                 )
 
-                InfoTile(
+                SurprilInfoTile(
                     modifier = Modifier.weight(1f),
                     symbol = "✧",
                     title = "СЕКРЕТЫ",
-                    subtitle = "Ожидают"
+                    subtitle = "Ожидают",
+                    accent = AppColors.Purple
                 )
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(Modifier.height(24.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(AppColors.Surface)
+                    .padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "✦",
+                    color = AppColors.Gold,
+                    fontSize = 22.sp
+                )
+
+                Spacer(Modifier.width(12.dp))
+
+                Column {
+                    Text(
+                        "ТВОЯ ИСТОРИЯ",
+                        color = AppColors.White,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
+                    )
+
+                    Spacer(Modifier.height(4.dp))
+
+                    Text(
+                        "Прикосновения: $touches",
+                        color = AppColors.Muted,
+                        fontSize = 12.sp
+                    )
+                }
+
+                Spacer(Modifier.weight(1f))
+
+                Text(
+                    "LVL 1",
+                    color = AppColors.Mint,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(Modifier.height(28.dp))
 
             Text(
-                text = "Каждое прикосновение имеет значение",
-                color = Color(0xFF858BA7),
+                "Каждое прикосновение имеет значение",
+                color = AppColors.Dim,
                 fontSize = 12.sp,
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
 
             Text(
-                text = "АКТИВНОСТЬ: $touches",
-                color = Mint,
+                "SURPRIL  •  VERSION 1.0",
+                color = AppColors.Dim,
                 fontSize = 10.sp,
                 letterSpacing = 2.sp
             )
 
-            Spacer(modifier = Modifier.height(30.dp))
+            Spacer(Modifier.height(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun SurprilBackground(
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        AppColors.BackgroundLight,
+                        AppColors.Background,
+                        Color(0xFF111A2B)
+                    )
+                )
+            ),
+        content = content
+    )
+}
+
+@Composable
+private fun SurprilMainCard(
+    opened: Boolean,
+    onAction: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(30.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = AppColors.Surface
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 8.dp
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            AnimatedVisibility(
+                visible = true,
+                enter = fadeIn() + scaleIn()
+            ) {
+                Text(
+                    text = if (opened) "✧" else "✦",
+                    color = AppColors.Mint,
+                    fontSize = 76.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(Modifier.height(14.dp))
 
             Text(
-                text = "SURPRIL  •  VERSION 1.0",
-                color = Color(0xFF646B86),
-                fontSize = 10.sp,
-                letterSpacing = 2.sp
+                text = if (opened)
+                    "Первый шаг сделан"
+                else
+                    "Что-то начинается…",
+                color = AppColors.White,
+                fontSize = 23.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            Text(
+                text = if (opened)
+                    "Ты открыла первую страницу этой истории. Но впереди ещё много неожиданного."
+                else
+                    "Здесь спрятано нечто особенное. Не торопись — исследуй всё внимательно.",
+                color = AppColors.Muted,
+                fontSize = 14.sp,
+                lineHeight = 22.sp,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(Modifier.height(28.dp))
+
+            SurprilActionButton(
+                title = if (opened)
+                    "ЗАКРЫТЬ СЕКРЕТ"
+                else
+                    "ПРИКОСНУТЬСЯ",
+                onClick = onAction
             )
         }
     }
 }
 
 @Composable
-fun InfoTile(
+private fun SurprilActionButton(
+    title: String,
+    onClick: () -> Unit
+) {
+    val interaction = remember {
+        MutableInteractionSource()
+    }
+
+    val pressed by interaction.collectIsPressedAsState()
+
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = spring(),
+        label = "button_scale"
+    )
+
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
+        interactionSource = interaction,
+        shape = RoundedCornerShape(18.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = AppColors.Purple,
+            contentColor = AppColors.Background
+        )
+    ) {
+        Text(
+            text = title,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.8.sp
+        )
+    }
+}
+
+@Composable
+private fun SurprilInfoTile(
     modifier: Modifier = Modifier,
     symbol: String,
     title: String,
-    subtitle: String
+    subtitle: String,
+    accent: Color
 ) {
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Panel)
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = AppColors.SurfaceLight
+        )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 20.dp, horizontal = 12.dp),
+                .padding(vertical = 20.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = symbol,
-                color = Mint,
-                fontSize = 25.sp
+                color = accent,
+                fontSize = 28.sp
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(Modifier.height(10.dp))
 
             Text(
                 text = title,
-                color = SoftWhite,
+                color = AppColors.White,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp
             )
 
-            Spacer(modifier = Modifier.height(5.dp))
+            Spacer(Modifier.height(5.dp))
 
             Text(
                 text = subtitle,
-                color = Color(0xFF9BA2BC),
+                color = AppColors.Muted,
                 fontSize = 11.sp
             )
         }
