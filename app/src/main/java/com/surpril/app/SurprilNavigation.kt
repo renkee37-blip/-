@@ -14,6 +14,12 @@ class SurprilNavigation {
 
     private val history = mutableListOf<SurprilScreen>()
 
+    val canGoBack: Boolean
+        get() = history.isNotEmpty()
+
+    val historySize: Int
+        get() = history.size
+
     fun navigateTo(screen: SurprilScreen) {
         if (screen == currentScreen) return
 
@@ -22,13 +28,27 @@ class SurprilNavigation {
     }
 
     fun goBack(): Boolean {
-        if (history.isEmpty()) return false
+        if (history.isEmpty()) {
+            return false
+        }
 
-        currentScreen = history.removeAt(history.lastIndex)
+        currentScreen = history.removeAt(
+            history.lastIndex
+        )
+
         return true
     }
 
     fun returnHome() {
+        history.clear()
+        currentScreen = SurprilScreen.HOME
+    }
+
+    fun clearHistory() {
+        history.clear()
+    }
+
+    fun reset() {
         history.clear()
         currentScreen = SurprilScreen.HOME
     }
