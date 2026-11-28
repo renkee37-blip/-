@@ -3,18 +3,22 @@ package com.surpril.app
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.Composable
 
 @Composable
 fun SurprilSettingsScreen(
     settings: SurprilSettings,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onResetProgress: () -> Unit
 ) {
     val state = settings.state
+    var showResetDialog by remember {
+        mutableStateOf(false)
+    }
 
     Column(
         modifier = Modifier
@@ -60,6 +64,22 @@ fun SurprilSettingsScreen(
 
         Spacer(Modifier.height(20.dp))
 
+        OutlinedButton(
+            onClick = {
+                showResetDialog = true
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = MaterialTheme.colorScheme.error
+            )
+        ) {
+            Text("СБРОСИТЬ ПРОГРЕСС")
+        }
+
+        Spacer(Modifier.height(12.dp))
+
         Button(
             onClick = onBack,
             modifier = Modifier
@@ -68,6 +88,42 @@ fun SurprilSettingsScreen(
         ) {
             Text("НАЗАД")
         }
+    }
+
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showResetDialog = false
+            },
+            title = {
+                Text("Начать заново?")
+            },
+            text = {
+                Text(
+                    "Весь сохранённый прогресс будет сброшен. " +
+                    "Это действие нельзя отменить."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showResetDialog = false
+                        onResetProgress()
+                    }
+                ) {
+                    Text("СБРОСИТЬ")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showResetDialog = false
+                    }
+                ) {
+                    Text("ОТМЕНА")
+                }
+            }
+        )
     }
 }
 
