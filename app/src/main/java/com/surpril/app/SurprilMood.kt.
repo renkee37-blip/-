@@ -1,0 +1,60 @@
+
+package com.surpril.app
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+enum class SurprilMood(
+    val expression: String
+) {
+    CALM("✦"),
+    HAPPY("✧"),
+    CURIOUS("✴"),
+    SURPRISED("✹"),
+    MYSTERIOUS("❖")
+}
+
+@Composable
+fun SurprilMoodCharacter(
+    mood: SurprilMood,
+    modifier: Modifier = Modifier
+) {
+    val scale = when (mood) {
+        SurprilMood.CALM -> 1f
+        SurprilMood.HAPPY -> 1.15f
+        SurprilMood.CURIOUS -> 1.08f
+        SurprilMood.SURPRISED -> 1.2f
+        SurprilMood.MYSTERIOUS -> 0.95f
+    }
+
+    val animatedScale = animateFloatAsState(
+        targetValue = scale,
+        animationSpec = tween(
+            durationMillis = 450,
+            easing = FastOutSlowInEasing
+        ),
+        label = "mood_scale"
+    )
+
+    Box(
+        modifier = modifier
+            .size(120.dp)
+            .scale(animatedScale.value),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = mood.expression,
+            fontSize = 76.sp
+        )
+    }
+}
