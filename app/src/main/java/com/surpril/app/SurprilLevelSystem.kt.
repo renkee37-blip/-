@@ -1,0 +1,46 @@
+
+package com.surpril.app
+
+data class SurprilLevel(
+    val level: Int,
+    val experience: Int,
+    val experienceToNext: Int,
+    val title: String
+)
+
+object SurprilLevelSystem {
+
+    private val titles = listOf(
+        "Новичок",
+        "Любопытный",
+        "Исследователь",
+        "Хранитель секретов",
+        "Мастер открытий",
+        "Легенда SURPRIL"
+    )
+
+    fun calculate(experience: Int): SurprilLevel {
+        val safeExperience = experience.coerceAtLeast(0)
+        val level = safeExperience / 100 + 1
+        val currentExperience = safeExperience % 100
+
+        return SurprilLevel(
+            level = level,
+            experience = currentExperience,
+            experienceToNext = 100,
+            title = titles[
+                (level - 1).coerceAtMost(titles.lastIndex)
+            ]
+        )
+    }
+
+    fun experienceForAction(action: String): Int {
+        return when (action) {
+            "touch" -> 5
+            "secret" -> 20
+            "achievement" -> 30
+            "daily_event" -> 15
+            else -> 0
+        }
+    }
+}
