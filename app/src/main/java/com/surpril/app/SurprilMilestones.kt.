@@ -1,0 +1,55 @@
+
+package com.surpril.app
+
+data class SurprilMilestone(
+    val id: String,
+    val title: String,
+    val description: String,
+    val requiredDays: Int,
+    val experienceReward: Int,
+    val pointsReward: Int
+)
+
+object SurprilMilestones {
+
+    val all = listOf(
+        SurprilMilestone(
+            id = "day_one",
+            title = "Первый день",
+            description = "Ты начала свою историю.",
+            requiredDays = 1,
+            experienceReward = 20,
+            pointsReward = 10
+        ),
+        SurprilMilestone(
+            id = "three_days",
+            title = "Новая привычка",
+            description = "Три дня подряд в мире SURPRIL.",
+            requiredDays = 3,
+            experienceReward = 50,
+            pointsReward = 25
+        ),
+        SurprilMilestone(
+            id = "week",
+            title = "Семь дней вместе",
+            description = "Целая неделя приключений.",
+            requiredDays = 7,
+            experienceReward = 100,
+            pointsReward = 50
+        ),
+        SurprilMilestone(
+            id = "month",
+            title = "Верный исследователь",
+            description = "Тридцать дней открытий.",
+            requiredDays = 30,
+            experienceReward = 300,
+            pointsReward = 150
+        )
+    )
+
+    fun unlocked(days: Int): List<SurprilMilestone> {
+        return all.filter {
+            days >= it.requiredDays
+        }
+    }
+}
