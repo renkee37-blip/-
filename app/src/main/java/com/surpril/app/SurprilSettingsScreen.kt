@@ -13,7 +13,8 @@ import androidx.compose.ui.unit.dp
 fun SurprilSettingsScreen(
     settings: SurprilSettings,
     onBack: () -> Unit,
-    onResetProgress: () -> Unit
+    onResetProgress: () -> Unit,
+    onAbout: () -> Unit
 ) {
     val state = settings.state
     var showResetDialog by remember {
@@ -62,7 +63,18 @@ fun SurprilSettingsScreen(
             onCheckedChange = settings::setDarkMode
         )
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(16.dp))
+
+        OutlinedButton(
+            onClick = onAbout,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+        ) {
+            Text("О ПРИЛОЖЕНИИ")
+        }
+
+        Spacer(Modifier.height(12.dp))
 
         OutlinedButton(
             onClick = {
