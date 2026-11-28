@@ -1,0 +1,20 @@
+
+package com.surpril.app
+
+object SurprilSymbols {
+    const val HOME = "⌂"
+    const val SECRET = "✦"
+    const val JOURNAL = "▤"
+    const val ACHIEVEMENTS = "🏆"
+    const val SETTINGS = "⚙"
+    const val HEART = "♡"
+    const val STAR = "✧"
+    const val LOCK = "🔒"
+    const val UNLOCK = "🔓"
+    const val SPARKLE = "✨"
+    const val ARROW = "→"
+    const val BACK = "←"
+    const val CHECK = "✓"
+    const val CLOSE = "×"
+    const val DOT = "•"
+}
