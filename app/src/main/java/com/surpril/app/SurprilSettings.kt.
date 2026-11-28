@@ -1,6 +1,11 @@
 
 package com.surpril.app
 
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
 data class SurprilSettingsState(
     val soundEnabled: Boolean = true,
     val vibrationEnabled: Boolean = true,
@@ -8,32 +13,72 @@ data class SurprilSettingsState(
     val darkModeEnabled: Boolean = true
 )
 
-class SurprilSettings {
+class SurprilSettings(context: Context) {
 
-    var state = SurprilSettingsState()
+    private val preferences = context.applicationContext
+        .getSharedPreferences(
+            "surpril_settings",
+            Context.MODE_PRIVATE
+        )
+
+    var state by mutableStateOf(loadSettings())
         private set
 
-    fun toggleSound() {
-        state = state.copy(
-            soundEnabled = !state.soundEnabled
+    private fun loadSettings(): SurprilSettingsState {
+        return SurprilSettingsState(
+            soundEnabled = preferences.getBoolean("sound", true),
+            vibrationEnabled = preferences.getBoolean("vibration", true),
+            animationsEnabled = preferences.getBoolean("animations", true),
+            darkModeEnabled = preferences.getBoolean("dark_mode", true)
         )
+    }
+
+    private fun saveSettings() {
+        preferences.edit()
+            .putBoolean("sound", state.soundEnabled)
+            .putBoolean("vibration", state.vibrationEnabled)
+            .putBoolean("animations", state.animationsEnabled)
+            .putBoolean("dark_mode", state.darkModeEnabled)
+            .apply()
+    }
+
+    fun toggleSound() {
+        state = state.copy(soundEnabled = !state.soundEnabled)
+        saveSettings()
     }
 
     fun toggleVibration() {
-        state = state.copy(
-            vibrationEnabled = !state.vibrationEnabled
-        )
+        state = state.copy(vibrationEnabled = !state.vibrationEnabled)
+        saveSettings()
     }
 
     fun toggleAnimations() {
-        state = state.copy(
-            animationsEnabled = !state.animationsEnabled
-        )
+        state = state.copy(animationsEnabled = !state.animationsEnabled)
+        saveSettings()
     }
 
     fun toggleDarkMode() {
-        state = state.copy(
-            darkModeEnabled = !state.darkModeEnabled
-        )
+        state = state.copy(darkModeEnabled = !state.darkModeEnabled)
+        saveSettings()
+    }
+
+    fun setSound(enabled: Boolean) {
+        state = state.copy(soundEnabled = enabled)
+        saveSettings()
+    }
+
+    fun setVibration(enabled: Boolean) {
+        state = state.copy(vibrationEnabled = enabled)
+        saveSettings()
+    }
+
+    fun setAnimations(enabled: Boolean) {
+        state = state.copy(animationsEnabled = enabled)
+        saveSettings()
+    }
+
+    fun setDarkMode(enabled: Boolean) {
+        state = state.copy(darkModeEnabled = enabled)
+        saveSettings()
     }
 }
