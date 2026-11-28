@@ -1,15 +1,20 @@
 
 package com.surpril.app
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 class SurprilAppController(
-    initialProgress: SurprilProgress,
-    private val progressStore: ProgressStore
+    context: Context,
+    initialProgress: SurprilProgress
 ) {
+    private val progressStore = ProgressStore(context)
+
     val navigation = SurprilNavigation()
+
+    val settings = SurprilSettings(context)
 
     var progress by mutableStateOf(initialProgress)
         private set
