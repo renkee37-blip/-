@@ -1,5 +1,6 @@
 package com.surpril.app
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,7 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,6 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 private val Night = Color(0xFF101323)
 private val Panel = Color(0xFF1D2338)
@@ -28,21 +30,47 @@ private val Purple = Color(0xFFAA91FF)
 private val Mint = Color(0xFF8DE4CF)
 private val SoftWhite = Color(0xFFF3F1FF)
 
+private const val PREFS_NAME = "surpril_progress"
+private const val KEY_OPENED = "opened"
+private const val KEY_TOUCHES = "touches"
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
         setContent {
             MaterialTheme {
-                SurprilApp()
+                SurprilApp(
+                    initialOpened = prefs.getBoolean(KEY_OPENED, false),
+                    initialTouches = prefs.getInt(KEY_TOUCHES, 0),
+                    onSave = { opened, touches ->
+                        prefs.edit()
+                            .putBoolean(KEY_OPENED, opened)
+                            .putInt(KEY_TOUCHES, touches)
+                            .apply()
+                    }
+                )
             }
         }
     }
 }
 
 @Composable
-fun SurprilApp() {
-    var opened by rememberSaveable { mutableStateOf(false) }
-    var touches by rememberSaveable { mutableIntStateOf(0) }
+fun SurprilApp(
+    initialOpened: Boolean,
+    initialTouches: Int,
+    onSave: (Boolean, Int) -> Unit
+) {
+    var opened by remember { mutableStateOf(initialOpened) }
+    var touches by remember { mutableIntStateOf(initialTouches) }
+
+    fun updateProgress(newOpened: Boolean, newTouches: Int) {
+        opened = newOpened
+        touches = newTouches
+        onSave(newOpened, newTouches)
+    }
 
     Box(
         modifier = Modifier
@@ -100,9 +128,7 @@ fun SurprilApp() {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(30.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Panel
-                )
+                colors = CardDefaults.cardColors(containerColor = Panel)
             ) {
                 Column(
                     modifier = Modifier
@@ -143,8 +169,7 @@ fun SurprilApp() {
 
                     Button(
                         onClick = {
-                            opened = !opened
-                            touches++
+                            updateProgress(!opened, touches + 1)
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -177,6 +202,7 @@ fun SurprilApp() {
                     title = "ТВОЙ МИР",
                     subtitle = "Создаётся"
                 )
+
                 InfoTile(
                     modifier = Modifier.weight(1f),
                     symbol = "✧",
@@ -225,9 +251,7 @@ fun InfoTile(
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color(0xFF1D2338)
-        )
+        colors = CardDefaults.cardColors(containerColor = Panel)
     ) {
         Column(
             modifier = Modifier
@@ -240,7 +264,9 @@ fun InfoTile(
                 color = Mint,
                 fontSize = 25.sp
             )
+
             Spacer(modifier = Modifier.height(10.dp))
+
             Text(
                 text = title,
                 color = SoftWhite,
@@ -248,7 +274,9 @@ fun InfoTile(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp
             )
+
             Spacer(modifier = Modifier.height(5.dp))
+
             Text(
                 text = subtitle,
                 color = Color(0xFF9BA2BC),
