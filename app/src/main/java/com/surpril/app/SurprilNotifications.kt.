@@ -1,0 +1,51 @@
+
+package com.surpril.app
+
+data class SurprilNotification(
+    val id: Long,
+    val title: String,
+    val message: String,
+    val createdAt: Long,
+    val isRead: Boolean = false
+)
+
+class SurprilNotifications {
+
+    private val notifications =
+        mutableListOf<SurprilNotification>()
+
+    fun publish(title: String, message: String) {
+        notifications.add(
+            0,
+            SurprilNotification(
+                id = System.currentTimeMillis(),
+                title = title,
+                message = message,
+                createdAt = System.currentTimeMillis()
+            )
+        )
+    }
+
+    fun getAll(): List<SurprilNotification> {
+        return notifications.toList()
+    }
+
+    fun unreadCount(): Int {
+        return notifications.count { !it.isRead }
+    }
+
+    fun markAsRead(id: Long) {
+        val index = notifications.indexOfFirst {
+            it.id == id
+        }
+
+        if (index >= 0) {
+            notifications[index] =
+                notifications[index].copy(isRead = true)
+        }
+    }
+
+    fun clear() {
+        notifications.clear()
+    }
+}
