@@ -1,0 +1,12 @@
+package com.surpril.app
+
+enum class SurprilScreen(
+    val title: String,
+    val symbol: String
+) {
+    HOME("Главная", "⌂"),
+    SECRETS("Секреты", "✧"),
+    ACHIEVEMENTS("Достижения", "◇"),
+    JOURNAL("Дневник", "▤"),
+    SETTINGS("Настройки", "⚙")
+}
