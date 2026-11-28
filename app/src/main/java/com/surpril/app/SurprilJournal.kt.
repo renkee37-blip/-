@@ -1,0 +1,38 @@
+
+package com.surpril.app
+
+data class SurprilJournalEntry(
+    val id: Long,
+    val title: String,
+    val description: String,
+    val timestamp: Long
+)
+
+object SurprilJournal {
+
+    private val entries = mutableListOf<SurprilJournalEntry>()
+
+    fun add(
+        title: String,
+        description: String
+    ) {
+        entries.add(
+            SurprilJournalEntry(
+                id = System.currentTimeMillis(),
+                title = title,
+                description = description,
+                timestamp = System.currentTimeMillis()
+            )
+        )
+    }
+
+    fun getAll(): List<SurprilJournalEntry> {
+        return entries.toList().sortedByDescending {
+            it.timestamp
+        }
+    }
+
+    fun clear() {
+        entries.clear()
+    }
+}
