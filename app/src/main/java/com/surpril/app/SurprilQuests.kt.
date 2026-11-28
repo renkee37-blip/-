@@ -1,0 +1,61 @@
+
+package com.surpril.app
+
+data class SurprilQuest(
+    val id: String,
+    val title: String,
+    val description: String,
+    val target: Int,
+    val rewardPoints: Int,
+    val rewardExperience: Int
+)
+
+data class SurprilQuestProgress(
+    val questId: String,
+    val progress: Int = 0,
+    val completed: Boolean = false
+)
+
+object SurprilQuests {
+
+    val all = listOf(
+        SurprilQuest(
+            id = "first_steps",
+            title = "Первые шаги",
+            description = "Совершить 5 прикосновений.",
+            target = 5,
+            rewardPoints = 20,
+            rewardExperience = 25
+        ),
+        SurprilQuest(
+            id = "secret_hunter",
+            title = "Охотник за секретами",
+            description = "Совершить 10 прикосновений.",
+            target = 10,
+            rewardPoints = 40,
+            rewardExperience = 50
+        ),
+        SurprilQuest(
+            id = "dedicated",
+            title = "Настойчивость",
+            description = "Совершить 25 прикосновений.",
+            target = 25,
+            rewardPoints = 75,
+            rewardExperience = 100
+        )
+    )
+
+    fun updateProgress(
+        quest: SurprilQuest,
+        currentProgress: Int
+    ): SurprilQuestProgress {
+        val progress = currentProgress
+            .coerceIn(0, quest.target)
+
+        return SurprilQuestProgress(
+            questId = quest.id,
+            progress = progress,
+            completed = progress >= quest.target
+        )
+    }
+}
