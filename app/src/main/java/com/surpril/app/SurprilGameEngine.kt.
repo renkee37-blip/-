@@ -1,0 +1,61 @@
+
+package com.surpril.app
+
+data class SurprilGameState(
+    val experience: Int = 0,
+    val totalActions: Int = 0,
+    val secretsFound: Int = 0,
+    val achievementsUnlocked: Int = 0
+)
+
+data class SurprilGameResult(
+    val state: SurprilGameState,
+    val experienceGained: Int,
+    val level: SurprilLevel,
+    val message: String
+)
+
+object SurprilGameEngine {
+
+    fun process(
+        state: SurprilGameState,
+        action: String
+    ): SurprilGameResult {
+
+        val gainedExperience =
+            SurprilLevelSystem.experienceForAction(action)
+
+        val updatedState = when (action) {
+            "secret" -> state.copy(
+                experience = state.experience + gainedExperience,
+                totalActions = state.totalActions + 1,
+                secretsFound = state.secretsFound + 1
+            )
+
+            "achievement" -> state.copy(
+                experience = state.experience + gainedExperience,
+                totalActions = state.totalActions + 1,
+                achievementsUnlocked = state.achievementsUnlocked + 1
+            )
+
+            else -> state.copy(
+                experience = state.experience + gainedExperience,
+                totalActions = state.totalActions + 1
+            )
+        }
+
+        return SurprilGameResult(
+            state = updatedState,
+            experienceGained = gainedExperience,
+            level = SurprilLevelSystem.calculate(
+                updatedState.experience
+            ),
+            message = when (action) {
+                "secret" -> "Новая тайна открыта!"
+                "achievement" -> "Новое достижение!"
+                "daily_event" -> "Ежедневное событие завершено!"
+                else -> "Опыт получен!"
+            }
+        )
+    }
+}
