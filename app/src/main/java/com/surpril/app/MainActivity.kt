@@ -3,12 +3,11 @@ package com.surpril.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -44,25 +43,16 @@ private object AppColors {
 }
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val progressStore = ProgressStore(this)
-        val progress = progressStore.load()
+        val initialProgress = ProgressStore(this).load()
 
         setContent {
             SurprilAppTheme {
                 SurprilApp(
-                    initialOpened = progress.opened,
-                    initialTouches = progress.touches,
-                    onSave = { opened, touches ->
-                        progressStore.save(
-                            SurprilProgress(
-                                opened = opened,
-                                touches = touches
-                            )
-                        )
-                    }
+                    initialProgress = initialProgress
                 )
             }
         }
@@ -71,30 +61,160 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun SurprilApp(
-    initialOpened: Boolean,
-    initialTouches: Int,
-    onSave: (Boolean, Int) -> Unit
+    initialProgress: SurprilProgress
 ) {
-    var opened by remember {
-        mutableStateOf(initialOpened)
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    val controller = remember(context) {
+        SurprilAppController(
+            context = context,
+            initialProgress = initialProgress
+        )
     }
 
-    var touches by remember {
-        mutableIntStateOf(initialTouches)
+    val progress = controller.progress
+    val currentScreen = controller.navigation.currentScreen
+
+    BackHandler(
+        enabled = currentScreen != SurprilScreen.HOME
+    ) {
+        if (!controller.goBack()) {
+            controller.returnHome()
+        }
     }
 
-    fun updateProgress(newOpened: Boolean) {
-        opened = newOpened
-        touches += 1
-        onSave(opened, touches)
-    }
+    Scaffold(
+        containerColor = AppColors.Background,
+        bottomBar = {
+            NavigationBar(
+                containerColor = AppColors.Surface
+            ) {
+                val destinations = listOf(
+                    SurprilScreen.HOME to "Главная",
+                    SurprilScreen.SECRETS to "Секреты",
+                    SurprilScreen.ACHIEVEMENTS to "Награды",
+                    SurprilScreen.JOURNAL to "Журнал",
+                    SurprilScreen.SETTINGS to "Настройки"
+                )
 
+                destinations.forEach { (screen, label) ->
+                    NavigationBarItem(
+                        selected = currentScreen == screen,
+                        onClick = {
+                            controller.navigateTo(screen)
+                        },
+                        icon = {
+                            Text(
+                                text = when (screen) {
+                                    SurprilScreen.HOME -> "✦"
+                                    SurprilScreen.SECRETS -> "◇"
+                                    SurprilScreen.ACHIEVEMENTS -> "🏆"
+                                    SurprilScreen.JOURNAL -> "▤"
+                                    SurprilScreen.SETTINGS -> "⚙"
+                                },
+                                fontSize = 19.sp
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = label,
+                                fontSize = 9.sp
+                            )
+                        },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = AppColors.Mint,
+                            selectedTextColor = AppColors.Mint,
+                            indicatorColor = AppColors.SurfaceLight,
+                            unselectedIconColor = AppColors.Muted,
+                            unselectedTextColor = AppColors.Muted
+                        )
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .background(AppColors.Background)
+        ) {
+            SurprilScreenRouter(
+                navigation = controller.navigation,
+
+                home = {
+                    SurprilHomeScreen(
+                        opened = progress.opened,
+                        touches = progress.touches,
+                        onAction = {
+                            controller.toggleSecret()
+                        },
+                        onNavigate = {
+                            controller.navigateTo(it)
+                        }
+                    )
+                },
+
+                secrets = {
+                    SurprilSecretsScreen(
+                        touches = progress.touches,
+                        onBack = {
+                            controller.goBack()
+                        }
+                    )
+                },
+
+                achievements = {
+                    SurprilAchievementsScreen(
+                        touches = progress.touches,
+                        onBack = {
+                            controller.goBack()
+                        }
+                    )
+                },
+
+                journal = {
+                    SurprilJournalScreen(
+                        touches = progress.touches,
+                        opened = progress.opened,
+                        onBack = {
+                            controller.goBack()
+                        }
+                    )
+                },
+
+                settings = {
+                    SurprilSettingsScreen(
+                        settings = controller.settings,
+                        onBack = {
+                            controller.goBack()
+                        },
+                        onResetProgress = {
+                            controller.resetProgress()
+                        }
+                    )
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun SurprilHomeScreen(
+    opened: Boolean,
+    touches: Int,
+    onAction: () -> Unit,
+    onNavigate: (SurprilScreen) -> Unit
+) {
     SurprilBackground {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 22.dp, vertical = 28.dp),
+                .padding(
+                    horizontal = 22.dp,
+                    vertical = 24.dp
+                ),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(12.dp))
@@ -114,7 +234,7 @@ fun SurprilApp(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "✦",
+                    text = "✦",
                     color = AppColors.Background,
                     fontSize = 34.sp,
                     fontWeight = FontWeight.Bold
@@ -146,9 +266,7 @@ fun SurprilApp(
 
             SurprilMainCard(
                 opened = opened,
-                onAction = {
-                    updateProgress(!opened)
-                }
+                onAction = onAction
             )
 
             Spacer(Modifier.height(20.dp))
@@ -162,7 +280,10 @@ fun SurprilApp(
                     symbol = "◈",
                     title = "ТВОЙ МИР",
                     subtitle = "Создаётся",
-                    accent = AppColors.Mint
+                    accent = AppColors.Mint,
+                    onClick = {
+                        onNavigate(SurprilScreen.JOURNAL)
+                    }
                 )
 
                 SurprilInfoTile(
@@ -170,7 +291,10 @@ fun SurprilApp(
                     symbol = "✧",
                     title = "СЕКРЕТЫ",
                     subtitle = "Ожидают",
-                    accent = AppColors.Purple
+                    accent = AppColors.Purple,
+                    onClick = {
+                        onNavigate(SurprilScreen.SECRETS)
+                    }
                 )
             }
 
@@ -185,7 +309,7 @@ fun SurprilApp(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "✦",
+                    text = "✦",
                     color = AppColors.Gold,
                     fontSize = 22.sp
                 )
@@ -194,7 +318,7 @@ fun SurprilApp(
 
                 Column {
                     Text(
-                        "ТВОЯ ИСТОРИЯ",
+                        text = "ТВОЯ ИСТОРИЯ",
                         color = AppColors.White,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
@@ -204,7 +328,7 @@ fun SurprilApp(
                     Spacer(Modifier.height(4.dp))
 
                     Text(
-                        "Прикосновения: $touches",
+                        text = "Прикосновения: $touches",
                         color = AppColors.Muted,
                         fontSize = 12.sp
                     )
@@ -213,7 +337,7 @@ fun SurprilApp(
                 Spacer(Modifier.weight(1f))
 
                 Text(
-                    "LVL 1",
+                    text = "LVL ${1 + (touches / 10)}",
                     color = AppColors.Mint,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
@@ -223,7 +347,7 @@ fun SurprilApp(
             Spacer(Modifier.height(28.dp))
 
             Text(
-                "Каждое прикосновение имеет значение",
+                text = "Каждое прикосновение имеет значение",
                 color = AppColors.Dim,
                 fontSize = 12.sp,
                 textAlign = TextAlign.Center
@@ -232,7 +356,7 @@ fun SurprilApp(
             Spacer(Modifier.height(10.dp))
 
             Text(
-                "SURPRIL  •  VERSION 1.0",
+                text = "SURPRIL  •  VERSION 1.0",
                 color = AppColors.Dim,
                 fontSize = 10.sp,
                 letterSpacing = 2.sp
@@ -299,10 +423,11 @@ private fun SurprilMainCard(
             Spacer(Modifier.height(14.dp))
 
             Text(
-                text = if (opened)
+                text = if (opened) {
                     "Первый шаг сделан"
-                else
-                    "Что-то начинается…",
+                } else {
+                    "Что-то начинается…"
+                },
                 color = AppColors.White,
                 fontSize = 23.sp,
                 fontWeight = FontWeight.Bold,
@@ -312,10 +437,11 @@ private fun SurprilMainCard(
             Spacer(Modifier.height(12.dp))
 
             Text(
-                text = if (opened)
+                text = if (opened) {
                     "Ты открыла первую страницу этой истории. Но впереди ещё много неожиданного."
-                else
-                    "Здесь спрятано нечто особенное. Не торопись — исследуй всё внимательно.",
+                } else {
+                    "Здесь спрятано нечто особенное. Не торопись — исследуй всё внимательно."
+                },
                 color = AppColors.Muted,
                 fontSize = 14.sp,
                 lineHeight = 22.sp,
@@ -325,10 +451,11 @@ private fun SurprilMainCard(
             Spacer(Modifier.height(28.dp))
 
             SurprilActionButton(
-                title = if (opened)
+                title = if (opened) {
                     "ЗАКРЫТЬ СЕКРЕТ"
-                else
-                    "ПРИКОСНУТЬСЯ",
+                } else {
+                    "ПРИКОСНУТЬСЯ"
+                },
                 onClick = onAction
             )
         }
@@ -346,9 +473,9 @@ private fun SurprilActionButton(
 
     val pressed by interaction.collectIsPressedAsState()
 
-    val scale by animateFloatAsState(
+    val scale by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed) 0.96f else 1f,
-        animationSpec = spring(),
+        animationSpec = androidx.compose.animation.core.spring(),
         label = "button_scale"
     )
 
@@ -383,10 +510,12 @@ private fun SurprilInfoTile(
     symbol: String,
     title: String,
     subtitle: String,
-    accent: Color
+    accent: Color,
+    onClick: () -> Unit
 ) {
     Card(
         modifier = modifier,
+        onClick = onClick,
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
             containerColor = AppColors.SurfaceLight
@@ -395,7 +524,10 @@ private fun SurprilInfoTile(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 20.dp, horizontal = 8.dp),
+                .padding(
+                    vertical = 20.dp,
+                    horizontal = 8.dp
+                ),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
