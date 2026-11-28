@@ -13,26 +13,27 @@ class SurprilViewModel(
 
     private val progressStore = ProgressStore(application)
 
-    private var currentProgress = progressStore.load()
-
-    var opened by mutableStateOf(currentProgress.opened)
+    var progress by mutableStateOf(progressStore.load())
         private set
 
-    var touches by mutableStateOf(currentProgress.touches)
+    var message by mutableStateOf(
+        "Каждая история начинается с одного шага."
+    )
         private set
 
-    fun registerTouch() {
-        touches += 1
-        opened = !opened
-        saveProgress()
-    }
-
-    private fun saveProgress() {
-        currentProgress = SurprilProgress(
-            opened = opened,
-            touches = touches
+    fun dispatch(event: SurprilEvent) {
+        val result = SurprilEventProcessor.process(
+            event = event,
+            current = progress
         )
 
-        progressStore.save(currentProgress)
+        progress = SurprilProgress(
+            opened = result.opened,
+            touches = result.touches
+        )
+
+        message = result.message
+
+        progressStore.save(progress)
     }
 }
