@@ -1,0 +1,16 @@
+
+package com.surpril.app
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+
+@Composable
+fun SurprilAppTheme(
+    content: @Composable () -> Unit
+) {
+    MaterialTheme(
+        colorScheme = SurprilColorScheme,
+        typography = SurprilTypography,
+        content = content
+    )
+}
