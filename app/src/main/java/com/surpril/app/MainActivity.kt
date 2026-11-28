@@ -51,15 +51,7 @@ class MainActivity : ComponentActivity() {
         val progress = progressStore.load()
 
         setContent {
-            MaterialTheme(
-                colorScheme = darkColorScheme(
-                    primary = AppColors.Purple,
-                    secondary = AppColors.Mint,
-                    tertiary = AppColors.Gold,
-                    background = AppColors.Background,
-                    surface = AppColors.Surface
-                )
-            ) {
+            SurprilAppTheme {
                 SurprilApp(
                     initialOpened = progress.opened,
                     initialTouches = progress.touches,
