@@ -1,27 +1,14 @@
 
 package com.surpril.app
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -29,10 +16,13 @@ import androidx.compose.ui.unit.dp
 fun SurprilSettingsScreen(
     onBack: () -> Unit
 ) {
-    var soundEnabled by remember { mutableStateOf(true) }
-    var vibrationEnabled by remember { mutableStateOf(true) }
-    var animationsEnabled by remember { mutableStateOf(true) }
-    var darkModeEnabled by remember { mutableStateOf(true) }
+    val context = LocalContext.current
+
+    val settings = remember {
+        SurprilSettings(context)
+    }
+
+    val state = settings.state
 
     Column(
         modifier = Modifier
@@ -51,29 +41,29 @@ fun SurprilSettingsScreen(
         SettingSwitch(
             title = "Звуки",
             description = "Звуковое сопровождение",
-            checked = soundEnabled,
-            onCheckedChange = { soundEnabled = it }
+            checked = state.soundEnabled,
+            onCheckedChange = settings::setSound
         )
 
         SettingSwitch(
             title = "Вибрация",
             description = "Отклик при взаимодействии",
-            checked = vibrationEnabled,
-            onCheckedChange = { vibrationEnabled = it }
+            checked = state.vibrationEnabled,
+            onCheckedChange = settings::setVibration
         )
 
         SettingSwitch(
             title = "Анимации",
             description = "Движение и эффекты интерфейса",
-            checked = animationsEnabled,
-            onCheckedChange = { animationsEnabled = it }
+            checked = state.animationsEnabled,
+            onCheckedChange = settings::setAnimations
         )
 
         SettingSwitch(
             title = "Тёмное оформление",
             description = "Тёмная цветовая тема",
-            checked = darkModeEnabled,
-            onCheckedChange = { darkModeEnabled = it }
+            checked = state.darkModeEnabled,
+            onCheckedChange = settings::setDarkMode
         )
 
         Spacer(Modifier.height(20.dp))
