@@ -1,0 +1,41 @@
+
+package com.surpril.app
+
+import android.content.Context
+
+class SurprilGameProgressStore(context: Context) {
+
+    private val preferences = context.applicationContext
+        .getSharedPreferences(
+            "surpril_game_progress",
+            Context.MODE_PRIVATE
+        )
+
+    fun load(): SurprilGameState {
+        return SurprilGameState(
+            experience = preferences.getInt("experience", 0),
+            totalActions = preferences.getInt("total_actions", 0),
+            secretsFound = preferences.getInt("secrets_found", 0),
+            achievementsUnlocked = preferences.getInt(
+                "achievements_unlocked",
+                0
+            )
+        )
+    }
+
+    fun save(state: SurprilGameState) {
+        preferences.edit()
+            .putInt("experience", state.experience)
+            .putInt("total_actions", state.totalActions)
+            .putInt("secrets_found", state.secretsFound)
+            .putInt(
+                "achievements_unlocked",
+                state.achievementsUnlocked
+            )
+            .apply()
+    }
+
+    fun reset() {
+        preferences.edit().clear().apply()
+    }
+}
