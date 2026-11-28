@@ -1,0 +1,38 @@
+
+package com.surpril.app
+
+data class SurprilDailyEvent(
+    val id: String,
+    val title: String,
+    val description: String,
+    val reward: Int
+)
+
+object SurprilDailyEvents {
+
+    val all = listOf(
+        SurprilDailyEvent(
+            id = "daily_touch",
+            title = "Первый контакт",
+            description = "Прикоснись к главному символу приложения.",
+            reward = 10
+        ),
+        SurprilDailyEvent(
+            id = "daily_explorer",
+            title = "Исследователь",
+            description = "Загляни в раздел секретов.",
+            reward = 20
+        ),
+        SurprilDailyEvent(
+            id = "daily_memory",
+            title = "Момент истории",
+            description = "Посети свой дневник.",
+            reward = 15
+        )
+    )
+
+    fun eventForToday(): SurprilDailyEvent {
+        val day = java.time.LocalDate.now().dayOfYear
+        return all[day % all.size]
+    }
+}
