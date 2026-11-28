@@ -1,0 +1,39 @@
+
+package com.surpril.app
+
+data class SurprilSettingsState(
+    val soundEnabled: Boolean = true,
+    val vibrationEnabled: Boolean = true,
+    val animationsEnabled: Boolean = true,
+    val darkModeEnabled: Boolean = true
+)
+
+class SurprilSettings {
+
+    var state = SurprilSettingsState()
+        private set
+
+    fun toggleSound() {
+        state = state.copy(
+            soundEnabled = !state.soundEnabled
+        )
+    }
+
+    fun toggleVibration() {
+        state = state.copy(
+            vibrationEnabled = !state.vibrationEnabled
+        )
+    }
+
+    fun toggleAnimations() {
+        state = state.copy(
+            animationsEnabled = !state.animationsEnabled
+        )
+    }
+
+    fun toggleDarkMode() {
+        state = state.copy(
+            darkModeEnabled = !state.darkModeEnabled
+        )
+    }
+}
