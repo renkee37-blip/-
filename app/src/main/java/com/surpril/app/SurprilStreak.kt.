@@ -1,0 +1,70 @@
+
+package com.surpril.app
+
+import android.content.Context
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+data class SurprilStreakState(
+    val currentStreak: Int = 0,
+    val longestStreak: Int = 0,
+    val lastActiveDate: String = ""
+)
+
+class SurprilStreak(context: Context) {
+
+    private val preferences = context.applicationContext
+        .getSharedPreferences(
+            "surpril_streak",
+            Context.MODE_PRIVATE
+        )
+
+    fun load(): SurprilStreakState {
+        return SurprilStreakState(
+            currentStreak = preferences.getInt("current", 0),
+            longestStreak = preferences.getInt("longest", 0),
+            lastActiveDate = preferences.getString(
+                "last_date",
+                ""
+            ) ?: ""
+        )
+    }
+
+    fun registerActivity(): SurprilStreakState {
+        val today = LocalDate.now()
+        val previous = load()
+
+        val lastDate = runCatching {
+            LocalDate.parse(previous.lastActiveDate)
+        }.getOrNull()
+
+        val updated = when {
+            lastDate == today -> previous
+
+            lastDate == today.minusDays(1) -> {
+                previous.copy(
+                    currentStreak = previous.currentStreak + 1,
+                    longestStreak = maxOf(
+                        previous.longestStreak,
+                        previous.currentStreak + 1
+                    ),
+                    lastActiveDate = today.toString()
+                )
+            }
+
+            else -> previous.copy(
+                currentStreak = 1,
+                longestStreak = maxOf(previous.longestStreak, 1),
+                lastActiveDate = today.toString()
+            )
+        }
+
+        preferences.edit()
+            .putInt("current", updated.currentStreak)
+            .putInt("longest", updated.longestStreak)
+            .putString("last_date", updated.lastActiveDate)
+            .apply()
+
+        return updated
+    }
+}
