@@ -1,6 +1,5 @@
 package com.surpril.app
 
-import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,8 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 private val Night = Color(0xFF101323)
 private val Panel = Color(0xFF1D2338)
@@ -30,26 +27,25 @@ private val Purple = Color(0xFFAA91FF)
 private val Mint = Color(0xFF8DE4CF)
 private val SoftWhite = Color(0xFFF3F1FF)
 
-private const val PREFS_NAME = "surpril_progress"
-private const val KEY_OPENED = "opened"
-private const val KEY_TOUCHES = "touches"
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val progressStore = ProgressStore(this)
+        val progress = progressStore.load()
 
         setContent {
             MaterialTheme {
                 SurprilApp(
-                    initialOpened = prefs.getBoolean(KEY_OPENED, false),
-                    initialTouches = prefs.getInt(KEY_TOUCHES, 0),
+                    initialOpened = progress.opened,
+                    initialTouches = progress.touches,
                     onSave = { opened, touches ->
-                        prefs.edit()
-                            .putBoolean(KEY_OPENED, opened)
-                            .putInt(KEY_TOUCHES, touches)
-                            .apply()
+                        progressStore.save(
+                            SurprilProgress(
+                                opened = opened,
+                                touches = touches
+                            )
+                        )
                     }
                 )
             }
@@ -145,7 +141,10 @@ fun SurprilApp(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
-                        text = if (opened) "Первый шаг сделан" else "Что-то начинается…",
+                        text = if (opened)
+                            "Первый шаг сделан"
+                        else
+                            "Что-то начинается…",
                         color = SoftWhite,
                         fontSize = 23.sp,
                         fontWeight = FontWeight.Bold,
@@ -181,7 +180,10 @@ fun SurprilApp(
                         )
                     ) {
                         Text(
-                            text = if (opened) "ЗАКРЫТЬ СЕКРЕТ" else "ПРИКОСНУТЬСЯ",
+                            text = if (opened)
+                                "ЗАКРЫТЬ СЕКРЕТ"
+                            else
+                                "ПРИКОСНУТЬСЯ",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 2.sp
