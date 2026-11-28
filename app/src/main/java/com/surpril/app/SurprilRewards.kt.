@@ -1,0 +1,40 @@
+
+package com.surpril.app
+
+data class SurprilRewardState(
+    val points: Int = 0,
+    val totalEarned: Int = 0
+)
+
+class SurprilRewards {
+
+    var state = SurprilRewardState()
+        private set
+
+    fun earn(amount: Int): Boolean {
+        if (amount <= 0) return false
+
+        state = state.copy(
+            points = state.points + amount,
+            totalEarned = state.totalEarned + amount
+        )
+
+        return true
+    }
+
+    fun spend(amount: Int): Boolean {
+        if (amount <= 0 || amount > state.points) {
+            return false
+        }
+
+        state = state.copy(
+            points = state.points - amount
+        )
+
+        return true
+    }
+
+    fun reset() {
+        state = SurprilRewardState()
+    }
+}
