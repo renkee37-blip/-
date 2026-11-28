@@ -1,0 +1,57 @@
+
+package com.surpril.app
+
+import kotlin.random.Random
+
+data class SurprilRandomEvent(
+    val id: String,
+    val title: String,
+    val description: String,
+    val experienceReward: Int
+)
+
+object SurprilRandomEvents {
+
+    private val events = listOf(
+        SurprilRandomEvent(
+            id = "lucky_star",
+            title = "Счастливая звезда",
+            description = "Сегодня удача на твоей стороне.",
+            experienceReward = 15
+        ),
+        SurprilRandomEvent(
+            id = "hidden_message",
+            title = "Тайное послание",
+            description = "Мир приготовил для тебя маленький сюрприз.",
+            experienceReward = 20
+        ),
+        SurprilRandomEvent(
+            id = "magic_moment",
+            title = "Волшебный момент",
+            description = "Иногда неожиданное становится особенным.",
+            experienceReward = 25
+        ),
+        SurprilRandomEvent(
+            id = "silver_light",
+            title = "Серебряный свет",
+            description = "Ты обнаружила необычное событие.",
+            experienceReward = 30
+        )
+    )
+
+    fun draw(): SurprilRandomEvent {
+        return events[Random.nextInt(events.size)]
+    }
+
+    fun drawWithChance(
+        chancePercent: Int = 20
+    ): SurprilRandomEvent? {
+        val chance = chancePercent.coerceIn(0, 100)
+
+        return if (Random.nextInt(100) < chance) {
+            draw()
+        } else {
+            null
+        }
+    }
+}
