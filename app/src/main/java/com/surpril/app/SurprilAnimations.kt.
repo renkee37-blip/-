@@ -1,0 +1,40 @@
+
+package com.surpril.app
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+
+object SurprilAnimations {
+
+    const val DEFAULT_DURATION = 500
+
+    @Composable
+    fun fadeIn(visible: Boolean): Float {
+        val alpha by animateFloatAsState(
+            targetValue = if (visible) 1f else 0f,
+            animationSpec = tween(
+                durationMillis = DEFAULT_DURATION,
+                easing = FastOutSlowInEasing
+            ),
+            label = "surpril_fade"
+        )
+
+        return alpha
+    }
+
+    @Composable
+    fun scale(active: Boolean): Float {
+        val scale by animateFloatAsState(
+            targetValue = if (active) 1.08f else 1f,
+            animationSpec = tween(
+                durationMillis = 300
+            ),
+            label = "surpril_scale"
+        )
+
+        return scale
+    }
+}
